@@ -40,6 +40,7 @@ jobs:
       - name: Install Allure CLI and generate HTML Report
         if: always()
         run: |
+          cp src/test/resources/environment.properties target/allure-results/
           npm install -g allure-commandline
           allure generate target/allure-results -o allure-report --clean
 
