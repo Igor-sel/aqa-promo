@@ -1,1 +1,1 @@
-[]
+[{"values":["AQA Promo (Full-Stack QA Framework)"],"name":"Project"},{"values":["21 (Eclipse Temurin LTS)"],"name":"Java.Version"},{"values":["Maven"],"name":"Build.Tool"},{"values":["JUnit 5 + AssertJ"],"name":"Test.Framework"},{"values":["Selenide 7.19.4 (Headless Chrome)"],"name":"UI.Engine"},{"values":["REST Assured 5.5.0 + Jackson"],"name":"API.Client"},{"values":["PostgreSQL 16 (Docker Compose)"],"name":"Database"},{"values":["PostgREST (Docker Compose)"],"name":"API.Mock.Server"},{"values":["GitHub Actions (Ubuntu Latest)"],"name":"CI.CD"}]
