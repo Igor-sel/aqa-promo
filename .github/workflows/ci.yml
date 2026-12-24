@@ -1,0 +1,64 @@
+name: Full-Stack QA Automation CI
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  push:
+    branches: [ "master", "main" ]
+  pull_request:
+    branches: [ "master", "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Prepare test config from template
+        run: cp src/test/resources/config.properties.example src/test/resources/config.properties
+
+      - name: Start PostgreSQL and PostgREST via Docker Compose
+        run: docker compose up -d --wait
+
+      - name: Run Maven tests
+        run: mvn clean test
+
+      - name: Install Allure CLI and generate HTML Report
+        if: always()
+        run: |
+          npm install -g allure-commandline
+          allure generate target/allure-results -o allure-report --clean
+
+      - name: Deploy Allure Report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-report
+
+      - name: Upload Allure results artifact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-results
+          path: target/allure-results
+          retention-days: 7
+
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down -v

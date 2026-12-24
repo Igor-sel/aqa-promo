@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: erp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: erp_db
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qa_user -d erp_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: postgrest/postgrest:latest
+    container_name: erp-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://qa_user:qa_pass@db:5432/erp_db
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: qa_user
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

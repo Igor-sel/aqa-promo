@@ -1,0 +1,14 @@
+# Database
+db.url=jdbc:postgresql://localhost:5432/erp_db
+db.user=qa_user
+db.password=qa_pass
+
+# API
+api.base.url=http://localhost:3000
+
+# UI (Selenide)
+ui.base.url=https://saucedemo.com
+ui.browser=chrome
+ui.browser.size=1920x1080
+ui.timeout=8000
+ui.headless=true
