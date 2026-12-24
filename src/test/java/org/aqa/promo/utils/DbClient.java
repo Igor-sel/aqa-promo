@@ -1,6 +1,6 @@
-package org.aqa.sandbox.utils;
+package org.aqa.promo.utils;
 
-import org.aqa.sandbox.config.ConfigProvider;
+import org.aqa.promo.config.ConfigProvider;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

@@ -1,4 +1,4 @@
-package org.aqa.sandbox.config;
+package org.aqa.promo.config;
 
 import java.io.IOException;
 import java.io.InputStream;

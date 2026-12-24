@@ -1,4 +1,4 @@
-package org.aqa.sandbox;
+package org.aqa.promo;
 
 import io.qameta.allure.Allure;
 import io.qameta.allure.restassured.AllureRestAssured;
@@ -7,8 +7,8 @@ import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
-import org.aqa.sandbox.config.ConfigProvider;
-import org.aqa.sandbox.constants.ApiEndpoint;
+import org.aqa.promo.config.ConfigProvider;
+import org.aqa.promo.constants.ApiEndpoint;
 import org.junit.jupiter.api.BeforeAll;
 
 import java.util.Map;

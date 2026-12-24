@@ -1,4 +1,4 @@
-package org.aqa.sandbox.constants;
+package org.aqa.promo.constants;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

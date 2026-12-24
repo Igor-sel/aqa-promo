@@ -1,4 +1,4 @@
-package org.aqa.sandbox.utils;
+package org.aqa.promo.utils;
 
 public final class SqlQueries {
 

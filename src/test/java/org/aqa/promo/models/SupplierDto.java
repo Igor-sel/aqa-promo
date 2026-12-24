@@ -1,4 +1,4 @@
-package org.aqa.sandbox.models;
+package org.aqa.promo.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;

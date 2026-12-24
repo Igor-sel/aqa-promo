@@ -1,9 +1,9 @@
-package org.aqa.sandbox.tests.api;
+package org.aqa.promo.tests.api;
 
-import org.aqa.sandbox.BaseApiTest;
-import org.aqa.sandbox.constants.ApiEndpoint;
-import org.aqa.sandbox.constants.HttpStatus;
-import org.aqa.sandbox.models.PostDto;
+import org.aqa.promo.BaseApiTest;
+import org.aqa.promo.constants.ApiEndpoint;
+import org.aqa.promo.constants.HttpStatus;
+import org.aqa.promo.models.PostDto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
-package org.aqa.sandbox.tests.ui;
+package org.aqa.promo.tests.ui;
 
-import org.aqa.sandbox.BaseUiTest;
+import org.aqa.promo.BaseUiTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

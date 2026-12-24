@@ -1,4 +1,4 @@
-package org.aqa.sandbox.constants;
+package org.aqa.promo.constants;
 
 import io.restassured.http.Method;
 import lombok.Getter;

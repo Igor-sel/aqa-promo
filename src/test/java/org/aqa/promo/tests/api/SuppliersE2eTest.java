@@ -1,12 +1,12 @@
-package org.aqa.sandbox.tests.api;
+package org.aqa.promo.tests.api;
 
 import io.qameta.allure.Allure;
-import org.aqa.sandbox.BaseApiTest;
-import org.aqa.sandbox.constants.ApiEndpoint;
-import org.aqa.sandbox.constants.HttpStatus;
-import org.aqa.sandbox.utils.SqlQueries;
-import org.aqa.sandbox.models.SupplierDto;
-import org.aqa.sandbox.utils.DbClient;
+import org.aqa.promo.BaseApiTest;
+import org.aqa.promo.constants.ApiEndpoint;
+import org.aqa.promo.constants.HttpStatus;
+import org.aqa.promo.utils.SqlQueries;
+import org.aqa.promo.models.SupplierDto;
+import org.aqa.promo.utils.DbClient;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
