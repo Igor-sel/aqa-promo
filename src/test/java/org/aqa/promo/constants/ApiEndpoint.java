@@ -18,6 +18,12 @@ public enum ApiEndpoint {
     UPDATE_PURCHASE_ORDER(Method.PATCH, "/purchase_orders", "Обновление заказа на закупку"),
     DELETE_PURCHASE_ORDER(Method.DELETE, "/purchase_orders", "Удаление заказа на закупку"),
 
+    // Payments
+    GET_PAYMENTS(Method.GET, "/payments", "Получение списка платежей"),
+    CREATE_PAYMENT(Method.POST, "/payments", "Создание платежа"),
+    UPDATE_PAYMENT(Method.PATCH, "/payments", "Обновление платежа"),
+    DELETE_PAYMENT(Method.DELETE, "/payments", "Удаление платежа"),
+
     // Posts (JSONPlaceholder)
     GET_POSTS(Method.GET, "/posts", "Получение списка постов"),
     CREATE_POST(Method.POST, "/posts", "Создание поста"),

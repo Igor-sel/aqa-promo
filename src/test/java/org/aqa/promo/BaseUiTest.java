@@ -7,6 +7,7 @@ import io.qameta.allure.selenide.AllureSelenide;
 import org.aqa.promo.config.ConfigProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.openqa.selenium.chrome.ChromeOptions;
 
 public abstract class BaseUiTest extends BaseApiTest {
 

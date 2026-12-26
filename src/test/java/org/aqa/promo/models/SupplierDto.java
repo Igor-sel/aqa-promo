@@ -2,6 +2,7 @@ package org.aqa.promo.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,10 +10,10 @@ import java.sql.SQLException;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record SupplierDto(
-    Integer id,
-    String name,
-    String country,
-    String inn
+    @JsonProperty("id") Integer id,
+    @JsonProperty("name") String name,
+    @JsonProperty("country") String country,
+    @JsonProperty("inn") String inn
 ) {
     public static final String FIELD_ID = "id";
     public static final String FIELD_NAME = "name";
