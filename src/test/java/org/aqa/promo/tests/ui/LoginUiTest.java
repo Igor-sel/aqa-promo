@@ -1,24 +1,47 @@
 package org.aqa.promo.tests.ui;
 
 import org.aqa.promo.BaseUiTest;
+import org.aqa.promo.ui.components.InventoryItem;
+import org.aqa.promo.ui.pages.InventoryPage;
+import org.aqa.promo.ui.pages.LoginPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static com.codeborne.selenide.Condition.text;
-import static com.codeborne.selenide.Condition.visible;
-import static com.codeborne.selenide.Selenide.$;
-import static com.codeborne.selenide.Selenide.open;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class LoginUiTest extends BaseUiTest {
 
     @Test
-    @DisplayName("Успешная авторизация стандартного пользователя на SauceDemo")
+    @DisplayName("Успешная авторизация стандартного пользователя")
     void shouldLoginSuccessfully() {
-        open("/");
-        $("#user-name").setValue("standard_user");
-        $("#password").setValue("secret_sauce");
-        $("#login-button").click();
+        new LoginPage()
+            .open()
+            .loginAs("standard_user", "secret_sauce")
+            .shouldBeOpened();
+    }
 
-        $(".title").shouldBe(visible).shouldHave(text("Products"));
+    @Test
+    @DisplayName("Авторизация заблокированного пользователя")
+    void shouldShowErrorForLockedUser() {
+        LoginPage loginPage = new LoginPage().open()
+            .loginExpectingError("locked_out_user", "secret_sauce");
+
+        assertThat(loginPage.getErrorMessage())
+            .contains("Sorry, this user has been locked out");
+    }
+
+    @Test
+    @DisplayName("Добавление товара в корзину через Page Component")
+    void shouldAddProductToCart() {
+        InventoryPage inventory = new LoginPage()
+            .open()
+            .loginAs("standard_user", "secret_sauce")
+            .shouldBeOpened();
+
+        InventoryItem backpack = inventory.itemByName("Sauce Labs Backpack");
+        backpack.addToCart();
+
+        assertThat(backpack.isAdded()).isTrue();
+        assertThat(inventory.getCartCount()).isEqualTo("1");
     }
 }
