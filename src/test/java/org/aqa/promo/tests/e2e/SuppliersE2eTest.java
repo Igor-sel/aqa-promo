@@ -1,4 +1,4 @@
-package org.aqa.promo.tests.api;
+package org.aqa.promo.tests.e2e;
 
 import io.qameta.allure.Allure;
 import org.aqa.promo.BaseApiTest;
