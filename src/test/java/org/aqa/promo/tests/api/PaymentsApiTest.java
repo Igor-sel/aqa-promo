@@ -1,6 +1,7 @@
 package org.aqa.promo.tests.api;
 
 import org.aqa.promo.BaseApiTest;
+import org.aqa.promo.asserts.CommonAssertions;
 import org.aqa.promo.constants.ApiEndpoint;
 import org.aqa.promo.constants.HttpStatus;
 import org.aqa.promo.models.PaymentDto;
@@ -101,12 +102,8 @@ public class PaymentsApiTest extends BaseApiTest {
                 .getList(".", PaymentDto.class)
                 .get(0);
 
-            assertThat(fetched.id()).isEqualTo(saved.id());
-            assertThat(fetched.accountId()).isEqualTo(5001);
-            assertThat(fetched.orderId()).isEqualTo(101);
-            assertThat(fetched.amount()).isEqualByComparingTo("1000.00");
-            assertThat(fetched.status()).isEqualTo("PENDING");
-            assertThat(fetched.paymentDate()).isNotNull();
+            CommonAssertions.assertPaymentFields(fetched, saved.id(), 5001, 101, "1000.00", "PENDING");
+
         } finally {
             send(ApiEndpoint.DELETE_PAYMENT,
                 Map.of(PaymentDto.FIELD_ID, "eq." + saved.id()),

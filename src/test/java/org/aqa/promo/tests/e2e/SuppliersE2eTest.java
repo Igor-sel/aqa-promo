@@ -2,6 +2,7 @@ package org.aqa.promo.tests.e2e;
 
 import io.qameta.allure.Allure;
 import org.aqa.promo.BaseApiTest;
+import org.aqa.promo.asserts.CommonAssertions;
 import org.aqa.promo.constants.ApiEndpoint;
 import org.aqa.promo.constants.HttpStatus;
 import org.aqa.promo.utils.SqlQueries;
@@ -28,8 +29,11 @@ public class SuppliersE2eTest extends BaseApiTest {
         String uniqueInn = "7799" + (System.currentTimeMillis() % 1000000);
         SupplierDto expectedSupplier = new SupplierDto("ООО \"ТестАвтоматизация\"", "Беларусь", uniqueInn);
 
-        // 1. POST: Создаем поставщика
-        SupplierDto[] createdArray = sendWithHeaders(ApiEndpoint.CREATE_SUPPLIER, RETURN_REPRESENTATION, expectedSupplier)
+        // 1. POST: Создаём поставщика
+        SupplierDto[] createdArray = sendWithHeaders(
+            ApiEndpoint.CREATE_SUPPLIER,
+            RETURN_REPRESENTATION,
+            expectedSupplier)
             .statusCode(HttpStatus.CREATED.getCode())
             .extract()
             .as(SupplierDto[].class);
@@ -38,8 +42,15 @@ public class SuppliersE2eTest extends BaseApiTest {
         SupplierDto created = createdArray[0];
         assertThat(created.id()).isNotNull();
 
+        SupplierDto expectedFromDb = new SupplierDto(
+            created.id(),
+            expectedSupplier.name(),
+            expectedSupplier.country(),
+            expectedSupplier.inn()
+        );
+
         try {
-            // 2. DB CHECK: Проверяем запись в PostgreSQL через SqlQueries и маппер DTO
+            // 2. DB CHECK: Проверяем запись в PostgreSQL
             Allure.step("Проверить наличие и поля созданного поставщика в БД", () -> {
                 try (Connection conn = DbClient.getConnection();
                     PreparedStatement pstmt = conn.prepareStatement(SqlQueries.SELECT_SUPPLIER_BY_ID)) {
@@ -50,21 +61,22 @@ public class SuppliersE2eTest extends BaseApiTest {
                             .isTrue();
 
                         SupplierDto dbSupplier = SupplierDto.fromResultSet(rs);
-                        assertThat(dbSupplier)
-                            .usingRecursiveComparison()
-                            .ignoringFields(SupplierDto.FIELD_ID)
-                            .isEqualTo(expectedSupplier);
+                        CommonAssertions.assertSupplierEquals(dbSupplier, expectedFromDb);
                     }
                 }
             });
         } finally {
-            // 3. DELETE: Гарантированно удаляем тестового поставщика (даже если проверка БД упадет)
-            send(ApiEndpoint.DELETE_SUPPLIER, Map.of(SupplierDto.FIELD_ID, "eq." + created.id()), null)
+            // 3. DELETE: Гарантированно удаляем тестового поставщика
+            send(ApiEndpoint.DELETE_SUPPLIER,
+                Map.of(SupplierDto.FIELD_ID, "eq." + created.id()),
+                null)
                 .statusCode(HttpStatus.NO_CONTENT.getCode());
         }
 
         // 4. GET + DB CHECK: Контролируем, что после удаления записи нет ни в API, ни в БД
-        List<SupplierDto> afterDelete = send(ApiEndpoint.GET_SUPPLIERS, Map.of(SupplierDto.FIELD_ID, "eq." + created.id()), null)
+        List<SupplierDto> afterDelete = send(ApiEndpoint.GET_SUPPLIERS,
+            Map.of(SupplierDto.FIELD_ID, "eq." + created.id()),
+            null)
             .statusCode(HttpStatus.OK.getCode())
             .extract()
             .jsonPath()
@@ -72,7 +84,7 @@ public class SuppliersE2eTest extends BaseApiTest {
 
         assertThat(afterDelete).isEmpty();
 
-        Allure.step("Убедиться в отсутствии удаленной записи в БД", () -> {
+        Allure.step("Убедиться в отсутствии удалённой записи в БД", () -> {
             try (Connection conn = DbClient.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(SqlQueries.SELECT_SUPPLIER_BY_ID)) {
                 pstmt.setInt(1, created.id());
