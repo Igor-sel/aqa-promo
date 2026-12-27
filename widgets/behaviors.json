@@ -1,1 +1,1 @@
-{"total":28,"items":[]}
+{"total":30,"items":[{"uid":"ef5dbccbefbfcd98b343ca1fdd3a06b3","name":"Payments management","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}},{"uid":"255f22791ba4bc9d6b3c128c7182f027","name":"Suppliers management","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}}]}
