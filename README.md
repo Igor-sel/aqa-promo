@@ -1,5 +1,7 @@
 ## AQA Promo — Full-Stack Java Test Automation Framework
 
+> © 2026 Igor-sel. Demo project for portfolio purposes.
+
 [![Full-Stack QA Automation CI](https://github.com/Igor-sel/aqa-promo/actions/workflows/ci.yml/badge.svg)](https://github.com/Igor-sel/aqa-promo/actions/workflows/ci.yml)
 [![Allure Report](https://img.shields.io/badge/Allure%20Report-View%20Online-brightgreen?logo=qameta&logoColor=white)](https://igor-sel.github.io/aqa-promo/)
 
