@@ -58,7 +58,7 @@ jobs:
         with:
           name: allure-results
           path: target/allure-results
-          retention-days: 7
+          retention-days: 14
 
       - name: Stop Docker Compose services
         if: always()

@@ -126,7 +126,7 @@
 
 - GitHub Actions: `docker compose up -d --wait` → `mvn clean test` → генерация Allure HTML → публикация на GitHub Pages.
 - Отчёт доступен онлайн: [Allure Report](https://igor-sel.github.io/aqa-promo/).
-- Артефакты `allure-results` сохраняются на 7 дней.
+- Артефакты `allure-results` сохраняются на 14 дней.
 
 ### Осознанные ограничения
 
