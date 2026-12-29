@@ -24,6 +24,7 @@ public class SupplierSteps extends BaseApiTest {
 
     private SupplierDto createdSupplier;
     private List<SupplierDto> apiResponse;
+    private int lastStatusCode;
 
     @When("I create a supplier with name {string} and country {string}")
     public void iCreateSupplier(String name, String country) {
@@ -76,5 +77,22 @@ public class SupplierSteps extends BaseApiTest {
                 Map.of(SupplierDto.FIELD_ID, "eq." + createdSupplier.id()),
                 null)
             .statusCode(HttpStatus.NO_CONTENT.getCode());
+    }
+
+    @When("I try to create a supplier with existing INN {string}")
+    public void iTryToCreateSupplierWithExistingInn(String inn) {
+        SupplierDto request = new SupplierDto("ООО Дубликат", "Россия", inn);
+
+        lastStatusCode = sendWithHeaders(
+            ApiEndpoint.CREATE_SUPPLIER,
+            Map.of("Prefer", "return=representation"),
+            request)
+            .extract()
+            .statusCode();
+    }
+
+    @Then("the API should respond with status {int}")
+    public void theApiShouldRespondWithStatus(int expectedStatus) {
+        assertThat(lastStatusCode).isEqualTo(expectedStatus);
     }
 }
