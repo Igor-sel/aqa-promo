@@ -5,6 +5,7 @@ import org.aqa.promo.constants.ApiEndpoint;
 import org.aqa.promo.constants.HttpStatus;
 import org.aqa.promo.models.PostDto;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,6 +13,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("api")
+@Tag("external")
 public class PostsApiTest extends BaseApiTest {
 
     private static final String EXTERNAL_API_URL = "https://" + "jsonplaceholder." + "typicode.com";

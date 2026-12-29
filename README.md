@@ -47,7 +47,7 @@
 * `tests.ui` — UI-тесты на Selenide (`LoginUiTest`)
 * `ui.pages` — Page Object Model (`BasePage`, `LoginPage`, `InventoryPage`, `CartPage`, `CheckoutPage`)
 * `ui.components` — переиспользуемые Page Components (`Header`, `InventoryItem`)
-* `bdd` — Cucumber runner и step definitions (`RunCucumberTest`, `CommonSteps`, `SupplierSteps`, `PaymentSteps`)
+* `bdd` — Cucumber runner, хуки и step definitions (`RunCucumberTest`, `CucumberHooks`, `CommonSteps`, `SupplierSteps`, `PaymentSteps`)
 * `src/test/resources/features` — Gherkin-сценарии (`suppliers.feature`, `payments.feature`)
 * `src/test/resources/config.properties.example` — шаблон конфигурации окружения (скопировать в `config.properties` перед локальным запуском)
 * `src/test/resources/environment.properties` — метаданные окружения для Allure-отчёта
@@ -94,6 +94,32 @@
 | **UI (Selenide + POM)** | `tests.ui.LoginUiTest` | Логин, негативный логин (locked user), добавление товара в корзину через Page Object и Page Component |
 | **BDD (Cucumber)** | `bdd.RunCucumberTest` | 3 сценария: создание поставщика через API + проверка в БД; фильтрация платежей по статусу; дубликат ИНН → 409 |
 
+### Запуск по слоям
+
+Тестовые классы помечены JUnit 5 `@Tag`:
+
+- `api` — API-тесты (включая WireMock и external)
+- `db` — JDBC-тесты
+- `e2e` — сквозные API + DB
+- `ui` — Selenide
+- `external` — тесты с внешней зависимостью (JSONPlaceholder)
+
+```bash
+mvn clean test -Dgroups="api" -Dtest="!RunCucumberTest"
+mvn clean test -Dgroups="db" -Dtest="!RunCucumberTest"
+mvn clean test -Dgroups="e2e" -Dtest="!RunCucumberTest"
+mvn clean test -Dgroups="ui" -Dtest="!RunCucumberTest"
+mvn test -Dtest=RunCucumberTest
+```
+
+> `RunCucumberTest` — `@Suite`, поэтому при `-Dgroups` его нужно исключать через `-Dtest="!RunCucumberTest"`, иначе JUnit Platform выдаёт `NoTestsDiscovered`. Для BDD используйте отдельный запуск `-Dtest=RunCucumberTest`.
+
+Исключить внешние тесты:
+
+```bash
+mvn clean test -Dgroups="api & !external" -Dtest="!RunCucumberTest"
+```
+
 ### Негативные сценарии
 
 Негатив воспроизводится **реальными данными и реальными запросами** — без моков:
@@ -112,6 +138,7 @@
 - `src/test/resources/features/suppliers.feature` — создание поставщика через API и проверка в БД; негативный сценарий с дублирующимся ИНН → 409
 - `src/test/resources/features/payments.feature` — фильтрация платежей по статусу
 - `RunCucumberTest` — `@Suite` + `@IncludeEngines("cucumber")`, glue: `org.aqa.promo.bdd.steps`
+- `CucumberHooks` — `@BeforeAll` из Cucumber, вызывает `BaseApiTest.setUpApi()`: JUnit `@BeforeAll` не применяется к step-классам, поэтому инициализация `requestSpec` вынесена в Cucumber-хук
 - Step definitions переиспользуют существующие `BaseApiTest.send(...)`, `DbClient`, `SqlQueries`, `CommonAssertions` — без дублирования логики
 - В негативном сценарии `When` извлекает статус без ассерта, `Then` проверяет код — корректный BDD-стиль
 - Cucumber-сценарии видны в Allure в разделе **Behaviors**
@@ -130,7 +157,7 @@
 
 ### Осознанные ограничения
 
-- **JSONPlaceholder** в `PostsApiTest` — внешняя зависимость; в CI может быть недоступна. Для демо оставлена намеренно; в реальном проекте такие тесты помечались бы `@Tag("external")` и запускались отдельно.
+- **JSONPlaceholder** в `PostsApiTest` — внешняя зависимость; помечен `@Tag("external")`. В CI запускается в общем прогоне; при необходимости исключается через `-Dgroups="api & !external"`.
 - **BiDi WARN** в Selenide 7.19.4 + Selenium 4.55.0 — известная регрессия Selenium (BiDi инициализируется до применения capabilities). На результат тестов не влияет; для устранения требуется откат Selenium до 4.45.0.
 - **Mockito** не используется: стенд полностью контролируется (PostgREST + PostgreSQL в Docker), негатив воспроизводится реальными данными. **WireMock** используется для демонстрации мокирования внешнего сервиса, который нельзя контролировать.
 

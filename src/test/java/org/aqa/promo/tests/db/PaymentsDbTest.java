@@ -5,6 +5,7 @@ import org.aqa.promo.models.PaymentDto;
 import org.aqa.promo.utils.DbClient;
 import org.aqa.promo.utils.SqlQueries;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ import java.sql.ResultSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("db")
 public class PaymentsDbTest extends BaseApiTest {
 
     @Test

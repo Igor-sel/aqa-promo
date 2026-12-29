@@ -8,6 +8,7 @@ import org.aqa.promo.models.PaymentDto;
 import org.aqa.promo.utils.DbClient;
 import org.aqa.promo.utils.SqlQueries;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("e2e")
 public class PaymentsE2eTest extends BaseApiTest {
 
     private static final Map<String, String> RETURN_REPRESENTATION = Map.of("Prefer", "return=representation");

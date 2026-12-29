@@ -4,6 +4,7 @@ import org.aqa.promo.models.SupplierDto;
 import org.aqa.promo.utils.DbClient;
 import org.aqa.promo.utils.SqlQueries;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -12,6 +13,7 @@ import java.sql.ResultSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("db")
 public class DbConnectionTest {
 
     @Test

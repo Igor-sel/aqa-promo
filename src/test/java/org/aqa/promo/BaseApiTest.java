@@ -20,7 +20,7 @@ public abstract class BaseApiTest {
     protected static RequestSpecification requestSpec;
 
     @BeforeAll
-    static void setUpApi() {
+    public static void setUpApi() {
         ConfigProvider config = ConfigProvider.getInstance();
         RestAssured.baseURI = config.getApiBaseUrl();
 

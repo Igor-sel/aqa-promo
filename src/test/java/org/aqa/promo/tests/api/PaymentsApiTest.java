@@ -6,6 +6,7 @@ import org.aqa.promo.constants.ApiEndpoint;
 import org.aqa.promo.constants.HttpStatus;
 import org.aqa.promo.models.PaymentDto;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("api")
 public class PaymentsApiTest extends BaseApiTest {
 
     @Test
