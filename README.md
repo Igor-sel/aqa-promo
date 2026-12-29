@@ -15,6 +15,7 @@
 * **PostgreSQL 16 (Docker)** & **JDBC** — интеграционные тесты и контроль целостности данных в БД
 * **PostgREST (Docker)** — локальный REST API поверх таблиц PostgreSQL для E2E-сценариев
 * **Cucumber 7** — BDD-слой: Gherkin-сценарии поверх существующих API/DB-шагов
+* **WireMock** — мокирование внешнего сервиса (500, 404, таймаут)
 * **Awaitility** — ожидание асинхронных событий без `Thread.sleep`
 * **SoftAssertions (AssertJ)** — сбор всех ошибок за один прогон
 * **Allure Report** & **GitHub Pages** — интерактивная отчётность с автоматической публикацией после прогона в CI
@@ -28,6 +29,8 @@
 * `docker-compose.yml` — оркестрация локального стенда (`erp-postgres` + `erp-api`) с `healthcheck`
 * `docker/init.sql` — DDL/DML-скрипт автоматического создания и наполнения таблиц (`suppliers`, `purchase_orders`, `payments`) при первом старте БД
 * `.github/workflows/ci.yml` — CI/CD-пайплайн (поднятие Docker-стенда -> прогон тестов -> генерация и публикация HTML-отчёта Allure)
+* `.github/CODEOWNERS` — владелец репозитория (`@Igor-sel`)
+* `LICENSE` — All Rights Reserved
 * `pom.xml` — зависимости Maven и конфигурация сборки
 
 ### Фреймворк автотестов (`src/test/java/org/aqa/promo`)
@@ -38,7 +41,7 @@
 * `models` — неизменяемые DTO-модели на базе Java `record` (`PostDto`, `SupplierDto`, `PurchaseOrderDto`, `PaymentDto`) с явным JSON-контрактом (`@JsonProperty`) и мапперами `fromResultSet(ResultSet)`
 * `asserts` — общие хелперы проверок (`CommonAssertions`, `SoftCommonAssertions`)
 * `utils` — JDBC-клиент (`DbClient`) и реестр параметризованных SQL-запросов (`SqlQueries`)
-* `tests.api` — API и негативные тесты (`PostsApiTest`, `PurchaseOrdersApiTest`, `PaymentsApiTest`, `NegativeApiTest`)
+* `tests.api` — API и негативные тесты (`PostsApiTest`, `PurchaseOrdersApiTest`, `PaymentsApiTest`, `NegativeApiTest`, `WireMockDemoTest`)
 * `tests.db` — интеграционные тесты работы с БД (`DbConnectionTest`, `PaymentsDbTest`)
 * `tests.e2e` — сквозные E2E-тесты API + БД (`SuppliersE2eTest`, `PaymentsE2eTest`, `AwaitilityDemoTest`)
 * `tests.ui` — UI-тесты на Selenide (`LoginUiTest`)
@@ -69,6 +72,7 @@
 | **Page Component** | `ui.components.Header`, `ui.components.InventoryItem` | Переиспользуемые блоки: шапка с корзиной, карточка товара |
 | **Assertion Helpers** | `asserts.CommonAssertions`, `asserts.SoftCommonAssertions` | Общие проверки DTO и коллекций, переиспользуемые между тестами |
 | **BDD (Cucumber)** | `bdd.*`, `features/*.feature` | Gherkin-сценарии; step definitions переиспользуют `send(...)`, `DbClient`, `CommonAssertions` |
+| **WireMock** | `WireMockDemoTest` | Мокирование внешнего сервиса: 500, 404, таймаут |
 | **Изоляция тестовых данных** | `SuppliersE2eTest`, `PaymentsE2eTest`, BDD-шаги | Создание → проверка → удаление в `finally`; уникальные данные через `System.currentTimeMillis()` |
 | **Awaitility** | `AwaitilityDemoTest` | Ожидание асинхронного появления данных в БД без `Thread.sleep` |
 | **SoftAssertions** | `SoftCommonAssertions` | Сбор всех ошибок за один прогон вместо падения на первой |
@@ -81,13 +85,14 @@
 | **API (PostgREST)** | `PaymentsApiTest` | Фильтрация по статусу, заказу, `is.null`; создание платежа |
 | **API (внешний)** | `PostsApiTest` | CRUD на JSONPlaceholder — демо работы с внешним API |
 | **API (негатив)** | `NegativeApiTest` | 409 (UNIQUE, FK, `ON DELETE RESTRICT`), 400 (`CHECK`), 200 + `[]` (PostgREST-специфика) |
+| **API (WireMock)** | `WireMockDemoTest` | Заглушка внешнего сервиса: 500, 404, таймаут |
 | **DB (JDBC)** | `DbConnectionTest` | SELECT поставщика по ID |
 | **DB (JDBC)** | `PaymentsDbTest` | Агрегации: `SUM` успешных платежей, `COUNT` по статусу, `order_id IS NULL` |
 | **E2E (API + DB)** | `tests.e2e.SuppliersE2eTest` | Создать через API → проверить в БД → удалить → проверить отсутствие |
 | **E2E (API + DB)** | `tests.e2e.PaymentsE2eTest` | Создать платёж → проверить в БД → удалить → проверить отсутствие |
 | **E2E (Awaitility)** | `tests.e2e.AwaitilityDemoTest` | Ожидание появления платежа в БД после API-создания |
 | **UI (Selenide + POM)** | `tests.ui.LoginUiTest` | Логин, негативный логин (locked user), добавление товара в корзину через Page Object и Page Component |
-| **BDD (Cucumber)** | `bdd.RunCucumberTest` | 2 сценария: создание поставщика через API + проверка в БД; фильтрация платежей по статусу |
+| **BDD (Cucumber)** | `bdd.RunCucumberTest` | 3 сценария: создание поставщика через API + проверка в БД; фильтрация платежей по статусу; дубликат ИНН → 409 |
 
 ### Негативные сценарии
 
@@ -104,10 +109,11 @@
 
 ### BDD-слой (Cucumber)
 
-- `src/test/resources/features/suppliers.feature` — создание поставщика через API и проверка в БД
+- `src/test/resources/features/suppliers.feature` — создание поставщика через API и проверка в БД; негативный сценарий с дублирующимся ИНН → 409
 - `src/test/resources/features/payments.feature` — фильтрация платежей по статусу
 - `RunCucumberTest` — `@Suite` + `@IncludeEngines("cucumber")`, glue: `org.aqa.promo.bdd.steps`
 - Step definitions переиспользуют существующие `BaseApiTest.send(...)`, `DbClient`, `SqlQueries`, `CommonAssertions` — без дублирования логики
+- В негативном сценарии `When` извлекает статус без ассерта, `Then` проверяет код — корректный BDD-стиль
 - Cucumber-сценарии видны в Allure в разделе **Behaviors**
 
 ### Изоляция и чистота данных
@@ -126,7 +132,7 @@
 
 - **JSONPlaceholder** в `PostsApiTest` — внешняя зависимость; в CI может быть недоступна. Для демо оставлена намеренно; в реальном проекте такие тесты помечались бы `@Tag("external")` и запускались отдельно.
 - **BiDi WARN** в Selenide 7.19.4 + Selenium 4.55.0 — известная регрессия Selenium (BiDi инициализируется до применения capabilities). На результат тестов не влияет; для устранения требуется откат Selenium до 4.45.0.
-- **Mockito / WireMock** не используются: стенд полностью контролируется (PostgREST + PostgreSQL в Docker), негатив воспроизводится реальными данными. Моки были бы нужны для внешних сервисов, которые нельзя контролировать.
+- **Mockito** не используется: стенд полностью контролируется (PostgREST + PostgreSQL в Docker), негатив воспроизводится реальными данными. **WireMock** используется для демонстрации мокирования внешнего сервиса, который нельзя контролировать.
 
 ---
 
